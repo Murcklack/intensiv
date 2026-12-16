@@ -5,8 +5,8 @@ set -euo pipefail
 SRC="${HOME}/Documents/intensiv-export"
 DST="${HOME}/Documents/intensiv"
 
-if [ ! -f "${SRC}/index.html" ]; then
-  echo "Нет свежего экспорта: ${SRC}/index.html не найден." >&2
+if [ ! -f "${SRC}/site-lib/metadata.json" ]; then
+  echo "Нет свежего экспорта: ${SRC}/site-lib/metadata.json не найден." >&2
   echo "Сначала в Obsidian: Ctrl+P → «Webpage HTML Export: Export using previous settings»." >&2
   exit 1
 fi
@@ -14,9 +14,13 @@ fi
 rsync -a --delete \
   --exclude='.git/' \
   --exclude='.gitignore' \
+  --exclude='.nojekyll' \
   --exclude='README.md' \
   --exclude='publish.sh' \
+  --exclude='postprocess.py' \
   "${SRC}/" "${DST}/"
+
+python3 "${DST}/postprocess.py"
 
 cd "${DST}"
 git add -A
